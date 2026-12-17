@@ -26,7 +26,19 @@ param(
     [ValidateSet("acceptEdits", "plan", "default")]
     [string]$PermissionMode = "acceptEdits",
 
-    [int]$MaxTurns = 30
+    [int]$MaxTurns = 30,
+
+    [string[]]$AllowedTools = @(
+        "Read", "Edit", "Write", "Glob", "Grep",
+        "Bash(python -m unittest *)",
+        "Bash(python -m pytest *)",
+        "Bash(pytest *)",
+        "Bash(python scripts/check.py *)",
+        "Bash(ruff *)",
+        "Bash(deno task *)",
+        "Bash(git status*)",
+        "Bash(git diff*)"
+    )
 )
 
 $ErrorActionPreference = "Stop"
@@ -58,11 +70,14 @@ $sw = [System.Diagnostics.Stopwatch]::StartNew()
 Push-Location -LiteralPath $Cwd
 try {
     $claudeArgs = @(
-        "-p", $promptText,
+        "-p",
         "--permission-mode", $PermissionMode,
         "--max-turns", $MaxTurns.ToString(),
         "--output-format", "text"
     )
+    if ($PermissionMode -ne "plan" -and $AllowedTools -and $AllowedTools.Count -gt 0) {
+        $claudeArgs += @("--allowedTools", ($AllowedTools -join ","))
+    }
 
     $filterNoise = {
         process {
@@ -92,7 +107,7 @@ try {
             $ErrorActionPreference = "Continue"
 
             Write-Host "[worker] model=local-qwen (ollama/qwen4:35b-a3b) mode=$PermissionMode cwd=$Cwd" -ForegroundColor Cyan
-            & claude --model "qwen4:35b-a3b" @claudeArgs 2>&1 | & $filterNoise
+            $promptText | & claude --model "qwen4:35b-a3b" @claudeArgs 2>&1 | & $filterNoise
             $exitCode = $LASTEXITCODE
         } finally {
             $ErrorActionPreference = $prevEap
@@ -119,7 +134,7 @@ try {
         try {
             $ErrorActionPreference = "Continue"
             Write-Host "[worker] model=$selectedModel mode=$PermissionMode cwd=$Cwd" -ForegroundColor Cyan
-            & $ccrWrapper --model $selectedModel @claudeArgs 2>&1 | & $filterNoise
+            $promptText | & $ccrWrapper --model $selectedModel @claudeArgs 2>&1 | & $filterNoise
             $exitCode = $LASTEXITCODE
         } finally {
             $ErrorActionPreference = $prevEap
