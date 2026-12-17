@@ -1,6 +1,6 @@
 services:
   vllm:
-    image: vllm/vllm-openai:latest
+    image: vllm/vllm-openai:nightly
     container_name: llm-harness-vllm
     restart: unless-stopped
     ipc: host
@@ -9,7 +9,7 @@ services:
     volumes:
       - "${USERPROFILE}/.cache/huggingface:/root/.cache/huggingface"
     environment:
-      - HF_HUB_ENABLE_HF_TRANSFER=1
+      - HF_XET_HIGH_PERFORMANCE=1
     deploy:
       resources:
         reservations:
@@ -31,7 +31,7 @@ services:
       - "131072"
       - "--enable-auto-tool-choice"
       - "--tool-call-parser"
-      - "qwen4"
+      - "qwen3_coder"
       - "--reasoning-parser"
-      - "qwen4"
+      - "qwen3"
       - "--trust-remote-code"

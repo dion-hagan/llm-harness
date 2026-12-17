@@ -37,7 +37,15 @@ param(
         "Bash(ruff *)",
         "Bash(deno task *)",
         "Bash(git status*)",
-        "Bash(git diff*)"
+        "Bash(git diff*)",
+        "PowerShell(python -m unittest *)",
+        "PowerShell(python -m pytest *)",
+        "PowerShell(pytest *)",
+        "PowerShell(python scripts/check.py *)",
+        "PowerShell(ruff *)",
+        "PowerShell(deno task *)",
+        "PowerShell(git status*)",
+        "PowerShell(git diff*)"
     )
 )
 
